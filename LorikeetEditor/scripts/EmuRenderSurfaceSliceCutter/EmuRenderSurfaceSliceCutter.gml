@@ -1,3 +1,4 @@
+// This does not currently work yet - it was copied over from SpriteSheetCutter but requires more work before it's fully working
 function EmuRenderSurfaceSliceCutter(x, y, width, height) : EmuRenderSurface(x, y, width, height, function(mx, my) {
     // render callback
 		draw_sprite_tiled(spr_palette_checker, 0, 0, 0);
