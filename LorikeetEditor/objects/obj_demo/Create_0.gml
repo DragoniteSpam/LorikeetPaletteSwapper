@@ -4,6 +4,8 @@
 #macro SAVE_FILE_AUTOMATION         (game_save_id + "automation.json")
 #macro SAVE_FILE_AUTOMATION_DEF     "automation-defaults.json"
 
+#macro SAVE_FILE_SETTINGS           (game_save_id + "settings.json")
+
 scribble_font_bake_outline_8dir("fnt_emu_default", "fnt_emu_default_outline", c_black, false);
 
 self.demo_sprite = sprite_duplicate(spr_test_sprite);                               // source sprite
@@ -19,6 +21,41 @@ self.demo_force_full_palettes = false;                                          
 self.demo_highlight_selection = true;                                               // show the dither pattern on the selected color?
 
 self.demo_mode = EOperationModes.SELECTION;
+
+self.color_picker_axis_channel = EmuColorChannels.R;
+
+try {
+   if (file_exists(SAVE_FILE_SETTINGS)) {
+        var b = buffer_load(SAVE_FILE_SETTINGS);
+        var json = json_parse(buffer_read(b, buffer_text));
+        buffer_delete(b);
+        
+        var validate = function(json, key, def, value_min, value_max) {
+            var value = json[$ key];
+            if (is_numeric(value) && is_numeric(def)) {
+                return clamp(value, value_min, value_max);
+            }
+            if (is_string(value) && is_string(def)) {
+                return value;
+            }
+            return def;
+        }
+        self.color_picker_axis_channel = validate(json, "color_picker_axis_channel", self.color_picker_axis_channel, EmuColorChannels.R, EmuColorChannels.V); 
+    }
+} catch (e) {
+    show_debug_message("Couldn't load the settings file");
+}
+
+self.SaveSettings = function() {
+    var json = {
+        color_picker_axis_channel: self.color_picker_axis_channel
+    };
+    
+    var b = buffer_create(1000, buffer_grow, 1);
+    buffer_write(b, buffer_text, json_stringify(json));
+    buffer_save_async(b, SAVE_FILE_SETTINGS, 0, buffer_tell(b));
+    buffer_delete(b);
+};
 
 enum EOperationModes {
     SELECTION,

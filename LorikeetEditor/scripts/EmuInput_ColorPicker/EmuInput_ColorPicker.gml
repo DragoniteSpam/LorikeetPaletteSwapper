@@ -93,7 +93,7 @@ function EmuColorPicker(x, y, width, height, text, value, callback) : EmuCallbac
             self.axis_value = 0;
             self.axis_w = 0;
             self.axis_h = 0;
-            self.axis_channel = EmuColorChannels.R;
+            self.axis_channel = obj_demo.color_picker_axis_channel;
             self.all_colors = true;
             self.alpha = 1;
                         
@@ -471,8 +471,10 @@ function EmuColorPicker(x, y, width, height, text, value, callback) : EmuCallbac
         dialog.el_picker.axis_w = ((self.value & 0x00ff00) >> 8) / 0xff;
         dialog.el_picker.axis_h = ((self.value & 0xff0000) >> 16) / 0xff;
                     
-        dialog.el_channels = new EmuRadioArray(320, 32, ew / 2, eh, "Axis Channel", 0, function() {
+        dialog.el_channels = new EmuRadioArray(320, 32, ew / 2, eh, "Axis Channel", obj_demo.color_picker_axis_channel, function() {
             self.root.el_picker.axis_channel = self.value;
+            obj_demo.color_picker_axis_channel = self.value;
+            obj_demo.SaveSettings();
         });
         dialog.el_channels.AddOptions(["Red", "Green", "Blue", "Hue", "Saturation", "Value"]);
         dialog.el_all = new EmuCheckbox(320, EMU_AUTO, ew / 2, eh, "All colors?", true, function() {
