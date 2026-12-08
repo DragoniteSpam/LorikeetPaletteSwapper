@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"Group_Action_Channels",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"Group_Action_Channels",
+  "parent":{
+    "name":"Actions",
+    "path":"folders/Actions.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
