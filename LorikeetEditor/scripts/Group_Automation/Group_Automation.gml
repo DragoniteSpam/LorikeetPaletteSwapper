@@ -81,6 +81,13 @@ function LorikeetAutomation() constructor {
                 return addition;
             };
             
+            self.DuplicateStep = function(index) {
+                var new_step = variable_clone(self.steps[index]);
+                var static_type = static_get(self.steps[index]);
+                static_set(new_step, static_type);
+                array_insert(self.steps, index + 1, new_step);
+            };
+            
             self.RemoveStep = function(index) {
                 array_delete(self.steps, index, 1);
             };
@@ -498,6 +505,17 @@ function LorikeetAutomation() constructor {
             index.name = "PaletteIndex" + string(array_length(self.indices));
             array_push(self.indices, index);
             return index;
+        };
+        
+        self.DuplicateIndex = function(index) {
+            var new_index = variable_clone(self.indices[index]);
+            var static_type = static_get(self.indices[index]);
+            static_set(new_index, static_type);
+            for (var i = 0; i < array_length(new_index.steps); i++) {
+                var static_type = static_get(self.indices[index].steps[i]);
+                static_set(new_index.steps[i], static_type);
+            }
+            array_insert(self.indices, index + 1, new_index);
         };
         
         self.RemoveIndex = function(index) {

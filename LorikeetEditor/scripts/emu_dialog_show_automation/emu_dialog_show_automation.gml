@@ -66,7 +66,7 @@ function emu_dialog_show_automation() {
                 .SetEntryTypes(E_ListEntryTypes.STRUCTS)
                 .SetInteractive(false)
                 .SetID("SLOTS"),
-            (new EmuButton(c2 + 0 * ew / 2, EMU_AUTO, ew / 2, eh, "Add index", function() {
+            (new EmuButton(c2 + 0 * ew / 3, EMU_AUTO, ew / 3, eh, "Add", function() {
                 self.GetSibling("TYPE LIST").GetSelectedItem().AddIndex();
             }))
                 .SetRefresh(function(data) {
@@ -76,7 +76,19 @@ function emu_dialog_show_automation() {
                 })
                 .SetInteractive(false)
                 .SetID("ADD SLOT"),
-            (new EmuButton(c2 + 1 * ew / 2, EMU_INLINE, ew / 2, eh, "Delete index", function() {
+            (new EmuButton(c2 + 1 * ew / 3, EMU_INLINE, ew / 3, eh, "Duplicate", function() {
+                var type = self.GetSibling("TYPE LIST").GetSelectedItem();
+                var index = self.GetSibling("SLOTS").GetSelection();
+                type.DuplicateIndex(index);
+            }))
+                .SetRefresh(function(data) {
+                    if (variable_struct_exists(data, "index")) {
+                        self.SetInteractive(!!data.index && (array_length(self.GetSibling("TYPE LIST").GetSelectedItem().indices) > 0));
+                    }
+                })
+                .SetInteractive(false)
+                .SetID("DUPLICATE SLOT"),
+            (new EmuButton(c2 + 2 * ew / 3, EMU_INLINE, ew / 3, eh, "Delete", function() {
                 var type = self.GetSibling("TYPE LIST").GetSelectedItem();
                 var index = self.GetSibling("SLOTS").GetSelection();
                 type.RemoveIndex(index);
@@ -120,7 +132,7 @@ function emu_dialog_show_automation() {
                 .SetEntryTypes(E_ListEntryTypes.STRUCTS)
                 .SetInteractive(false)
                 .SetID("STEPS"),
-            (new EmuButton(c3 + 0 * ew / 2, EMU_AUTO, ew / 2, eh, "Add step", function() {
+            (new EmuButton(c3 + 0 * ew / 3, EMU_AUTO, ew / 3, eh, "Add step", function() {
                 var index = self.GetSibling("SLOTS").GetSelectedItem();
                 index.AddStep(index.StepColor);
             }))
@@ -131,7 +143,20 @@ function emu_dialog_show_automation() {
                 })
                 .SetInteractive(false)
                 .SetID("ADD STEP"),
-            (new EmuButton(c3 + 1 * ew / 2, EMU_INLINE, ew / 2, eh, "Delete step", function() {
+            (new EmuButton(c3 + 1 * ew / 3, EMU_INLINE, ew / 3, eh, "Duplicate step", function() {
+                var index = self.GetSibling("SLOTS").GetSelectedItem();
+                var step = self.GetSibling("STEPS").GetSelection();
+                index.DuplicateStep(step);
+            }))
+                .SetRefresh(function(data) {
+                    self.SetInteractive(false);
+                    if (variable_struct_exists(data, "step_number")) {
+                        self.SetInteractive(data.step_number > -1 && (array_length(self.GetSibling("SLOTS").GetSelectedItem().steps) > 0));
+                    }
+                })
+                .SetInteractive(false)
+                .SetID("DUPLICATE STEP"),
+            (new EmuButton(c3 + 2 * ew / 3, EMU_INLINE, ew / 3, eh, "Delete step", function() {
                 var index = self.GetSibling("SLOTS").GetSelectedItem();
                 var step = self.GetSibling("STEPS").GetSelection();
                 index.RemoveStep(step);
