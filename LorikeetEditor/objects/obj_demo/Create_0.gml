@@ -760,6 +760,12 @@ self.ui = (new EmuCore(0, 0, window_get_width(), window_get_height())).AddConten
             obj_demo.demo_palette.Refresh();
         });
     }),
+    new EmuButton(32 + 32 + 32 + ew + 762/* + 384 / 2*/, EMU_AUTO, 384 / 2, eh, "Randomize RGB", function() {
+        action_randomize_rgb();
+    }),
+    new EmuButton(32 + 32 + 32 + ew + 762 + 384 / 2, EMU_INLINE, 384 / 2, eh, "Randomize HSV", function() {
+        action_randomize_hsv();
+    }),
     new EmuButton(32 + 32 + 32 + ew + 762/* + 384 / 2*/, EMU_AUTO, 384 / 2, eh, "Generate Outline", function() {
         var ew = 480;
         var eh = 32;
@@ -843,7 +849,7 @@ self.ui = (new EmuCore(0, 0, window_get_width(), window_get_height())).AddConten
              
             obj_demo.demo_sprite_indexed = dialog.index_with_diagonals;
         }
-    })
+    }),
 ]);
 
 self.ui.DroppedFileHandler = method(self.ui, function(files) {
