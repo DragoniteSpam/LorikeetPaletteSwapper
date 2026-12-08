@@ -219,6 +219,49 @@ function LorikeetAutomation() constructor {
                 };
             };
             
+            self.StepHSVRandom = function() constructor {
+                self.h_min = 0;
+                self.s_min = 0;
+                self.v_min = 0;
+                self.h_max = 0;
+                self.s_max = 0;
+                self.v_max = 0;
+                self.id = EAutomationStepTypes.HSV_RANDOM;
+                
+                self.toString = function () {
+                    return $"HSV Randomize: ({self.h_min}, {self.h_max}), ({self.s_min}, {self.s_max}), ({self.v_min}, {self.v_max})";
+                };
+                
+                self.Save = function() {
+                    return {
+                        id: self.id,
+                        h_min: self.h_min,
+                        s_min: self.s_min,
+                        v_min: self.v_min,
+                        h_max: self.h_max,
+                        s_max: self.s_max,
+                        v_max: self.v_max
+                    };
+                };
+                
+                self.Load = function(json) {
+                    self.h_min = json.h_min;
+                    self.s_min = json.s_min;
+                    self.v_min = json.v_min;
+                    self.h_max = json.h_max;
+                    self.s_max = json.s_max;
+                    self.v_max = json.v_max;
+                };
+                
+                self.Execute = function(indexed, palette, row) {
+                    operation_update_hsv_random(palette.data[row], self.h_min, self.h_max, self.s_min, self.s_max, self.v_min, self.v_max);
+                    
+                    return {
+                        palette, indexed
+                    };
+                };
+            };
+            
             self.StepColor = function() constructor {
                 self.r = 0;
                 self.g = 0;
@@ -286,6 +329,49 @@ function LorikeetAutomation() constructor {
                 
                 self.Execute = function(indexed, palette, row) {
                     operation_update_rgb_percent(palette.data[row], self.r, self.g, self.b);
+                    
+                    return {
+                        palette, indexed
+                    };
+                };
+            };
+            
+            self.StepColorRandom = function() constructor {
+                self.r_min = 0;
+                self.g_min = 0;
+                self.b_min = 0;
+                self.r_max = 0;
+                self.g_max = 0;
+                self.b_max = 0;
+                self.id = EAutomationStepTypes.COLOR_RANDOM;
+                
+                self.toString = function () {
+                    return $"HSV Randomize: ({self.r_min}, {self.r_max}), ({self.g_min}, {self.g_max}), ({self.b_min}, {self.b_max})";
+                };
+                
+                self.Save = function() {
+                    return {
+                        id: self.id,
+                        r_min: self.r_min,
+                        g_min: self.g_min,
+                        b_min: self.b_min,
+                        r_max: self.r_max,
+                        g_max: self.g_max,
+                        b_max: self.b_max
+                    };
+                };
+                
+                self.Load = function(json) {
+                    self.r_min = json.r_min;
+                    self.g_min = json.g_min;
+                    self.b_min = json.b_min;
+                    self.r_max = json.r_max;
+                    self.g_max = json.g_max;
+                    self.b_max = json.b_max;
+                };
+                
+                self.Execute = function(indexed, palette, row) {
+                    operation_update_rgb_random(palette.data[row], self.r_min, self.r_max, self.g_min, self.g_max, self.b_min, self.b_max);
                     
                     return {
                         palette, indexed
@@ -381,6 +467,7 @@ function LorikeetAutomation() constructor {
                 };
             };
             
+            // add new ones to the bottom
             self.choices = [
                 self.StepShiftLeft,
                 self.StepShiftRight,
@@ -389,7 +476,9 @@ function LorikeetAutomation() constructor {
                 self.StepColor,
                 self.StepColorPercent,
                 self.StepOutline,
-                self.StepSetColor
+                self.StepSetColor,
+                self.StepHSVRandom,
+                self.StepColorRandom
             ];
             
             self.Execute = function(indexed, palette, row) {
@@ -445,6 +534,7 @@ function LorikeetAutomation() constructor {
     };
 }
 
+// these are serialized so add new types at the bottom
 enum EAutomationStepTypes {
     SHIFT_LEFT,
     SHIFT_RIGHT,
@@ -453,5 +543,7 @@ enum EAutomationStepTypes {
     COLOR,
     COLOR_PERCENT,
     OUTLINE,
-    SET_COLOR
+    SET_COLOR,
+    HSV_RANDOM,
+    COLOR_RANDOM
 }

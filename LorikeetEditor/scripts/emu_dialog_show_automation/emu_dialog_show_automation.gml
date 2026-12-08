@@ -6,12 +6,12 @@ function emu_dialog_show_automation() {
     var c2 = 32 + ew + 32;
     var c3 = 32 + ew + 32 + ew + 32;
     var c4 = 32 + ew + 32 + ew + 32 + ew + 32;
-    (new EmuDialog(c4 + ew_short + 32, 544, "Palette Automation"))
+    (new EmuDialog(c4 + ew_short + 32, 704, "Palette Automation"))
         .CenterInWindow()
         .SetCloseButton(false)
         .AddContent([
             #region column 1
-            (new EmuList(c1, EMU_AUTO, ew, eh, "Automation types:", eh, 10, function() {
+            (new EmuList(c1, EMU_AUTO, ew, eh, "Automation types:", eh, 15, function() {
                 if (!self.root) return;
                 self.root.Refresh({ type: self.GetSelectedItem() });
             }))
@@ -51,7 +51,7 @@ function emu_dialog_show_automation() {
                 .SetID("COMBINE"),
             #endregion
             #region column 2
-            (new EmuList(c2, EMU_BASE, ew, eh, "Palette indices:", eh, 10, function() {
+            (new EmuList(c2, EMU_BASE, ew, eh, "Palette indices:", eh, 15, function() {
                 if (!self.root) return;
                 self.root.Refresh({ index: self.GetSelectedItem() });
             }))
@@ -104,7 +104,7 @@ function emu_dialog_show_automation() {
                 .SetID("SLOT NAME"),
             #endregion
             #region column 3
-            (new EmuList(c3, EMU_BASE, ew, eh, "Steps:", eh, 10, function() {
+            (new EmuList(c3, EMU_BASE, ew, eh, "Steps:", eh, 15, function() {
                 if (!self.root) return;
                 self.root.Refresh({ step_number: self.GetSelection(), slot: self.GetSibling("SLOTS").GetSelectedItem() });
                 self.GetSibling("SLOT OPERATION TYPE").callback();
@@ -162,20 +162,24 @@ function emu_dialog_show_automation() {
                 self.GetSibling("PANEL:SHIFT").SetEnabled(false);
                 self.GetSibling("PANEL:HSV").SetEnabled(false);
                 self.GetSibling("PANEL:HSVPERCENT").SetEnabled(false);
+                self.GetSibling("PANEL:HSVRANDOM").SetEnabled(false);
                 self.GetSibling("PANEL:COLORS").SetEnabled(false);
                 self.GetSibling("PANEL:COLORSPERCENT").SetEnabled(false);
+                self.GetSibling("PANEL:COLORSRANDOM").SetEnabled(false);
                 self.GetSibling("PANEL:OUTLINE").SetEnabled(false);
                 self.GetSibling("PANEL:SETCOLOR").SetEnabled(false);
                     
                 switch (self.value) {
-                    case EAutomationStepTypes.SHIFT_LEFT: self.GetSibling("PANEL:SHIFT").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.SHIFT_RIGHT: self.GetSibling("PANEL:SHIFT").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.HSV: self.GetSibling("PANEL:HSV").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.HSV_PERCENT: self.GetSibling("PANEL:HSVPERCENT").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.COLOR: self.GetSibling("PANEL:COLORS").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.COLOR_PERCENT: self.GetSibling("PANEL:COLORSPERCENT").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.OUTLINE: self.GetSibling("PANEL:OUTLINE").SetEnabled(true).Refresh(refresh_data); break;
-                    case EAutomationStepTypes.SET_COLOR: self.GetSibling("PANEL:SETCOLOR").SetEnabled(true).Refresh(refresh_data); break;
+                    case 0: self.GetSibling("PANEL:SHIFT").SetEnabled(true).Refresh(refresh_data); break;
+                    case 1: self.GetSibling("PANEL:SHIFT").SetEnabled(true).Refresh(refresh_data); break;
+                    case 2: self.GetSibling("PANEL:HSV").SetEnabled(true).Refresh(refresh_data); break;
+                    case 3: self.GetSibling("PANEL:HSVPERCENT").SetEnabled(true).Refresh(refresh_data); break;
+                    case 4: self.GetSibling("PANEL:COLORS").SetEnabled(true).Refresh(refresh_data); break;
+                    case 5: self.GetSibling("PANEL:COLORSPERCENT").SetEnabled(true).Refresh(refresh_data); break;
+                    case 6: self.GetSibling("PANEL:OUTLINE").SetEnabled(true).Refresh(refresh_data); break;
+                    case 7: self.GetSibling("PANEL:SETCOLOR").SetEnabled(true).Refresh(refresh_data); break;
+                    case 8: self.GetSibling("PANEL:HSVRANDOM").SetEnabled(true).Refresh(refresh_data); break;
+                    case 9: self.GetSibling("PANEL:COLORSRANDOM").SetEnabled(true).Refresh(refresh_data); break;
                 }
             }))
                 .AddOptions([
@@ -186,7 +190,9 @@ function emu_dialog_show_automation() {
                     "Edit Colors",
                     "Edit Colors (Percent)",
                     "Outline",
-                    "Set Color"
+                    "Set Color",
+                    "Edit HSV (Random)",
+                    "Edit Colors (Random)"
                 ])
                 .SetRefresh(function(data) {
                     self.SetInteractive(false);
@@ -307,6 +313,13 @@ function emu_dialog_show_automation() {
                 .SetEnabled(false)
                 .SetID("PANEL:HSVPERCENT"),
             (new EmuCore(c4 - 32, EMU_INLINE, ew_short, ew))
+                .AddContent(automation_action_hsv_randomize())
+                .SetRefresh(function() {
+                    self.override_root_check = true;
+                })
+                .SetEnabled(false)
+                .SetID("PANEL:HSVRANDOM"),
+            (new EmuCore(c4 - 32, EMU_INLINE, ew_short, ew))
                 .AddContent([
                     (new EmuInput(c1, EMU_BASE, ew_short, eh, "Red:", 0, "-255 to +255", 4, E_InputTypes.INT, function() {
                         self.data.r = real(self.value);
@@ -394,6 +407,13 @@ function emu_dialog_show_automation() {
                 })
                 .SetEnabled(false)
                 .SetID("PANEL:COLORSPERCENT"),
+            (new EmuCore(c4 - 32, EMU_INLINE, ew_short, ew))
+                .AddContent(automation_action_color_randomize())
+                .SetRefresh(function() {
+                    self.override_root_check = true;
+                })
+                .SetEnabled(false)
+                .SetID("PANEL:COLORSRANDOM"),
             (new EmuCore(c4 - 32, EMU_INLINE, ew_short, ew))
                 .AddContent([
                     (new EmuColorPicker(c1, EMU_BASE, ew_short, eh, "Color", c_black, function() {
